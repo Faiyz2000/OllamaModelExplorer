@@ -1,5 +1,21 @@
 # Ollama Model Explorer Version
 
+## Version 0.10.1
+
+Date: 2026-12-24
+
+### Model information status column
+
+- Added a sortable **Model Info** column to the main model grid.
+- **Downloaded** means a full offline HTML model-page snapshot exists in the separate model-information database.
+- **Needs Update** means a model-information record exists, but no full HTML page snapshot has been saved yet.
+- **Missing** means no model-information record exists for that model and tag.
+- The status is refreshed when the Model Information update/download window closes.
+
+---
+
+# Ollama Model Explorer Version
+
 ## Version 0.10.0
 
 Date: 2026-12-24
