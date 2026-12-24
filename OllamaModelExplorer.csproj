@@ -7,10 +7,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
 
-    <Version>0.9.0</Version>
-    <AssemblyVersion>0.9.0.0</AssemblyVersion>
-    <FileVersion>0.9.0.0</FileVersion>
-    <InformationalVersion>0.9.0 - Professional model intelligence columns</InformationalVersion>
+    <Version>0.10.0</Version>
+    <AssemblyVersion>0.10.0.0</AssemblyVersion>
+    <FileVersion>0.10.0.0</FileVersion>
+    <InformationalVersion>0.10.0 - Comparison grid and offline model-page download</InformationalVersion>
 
     <ApplicationIcon>OllamaIcon.ico</ApplicationIcon>
     <Win32Icon>OllamaIcon.ico</Win32Icon>
