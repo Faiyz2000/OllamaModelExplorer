@@ -181,7 +181,7 @@ public sealed class ModelInformationForm : Form
         {
             var page = pages[i];
             var html = page.OfflineHtml ?? "";
-            foreach (Match style in Regex.Matches(html, @"<style\\b[^>]*>.*?</style>", RegexOptions.IgnoreCase | RegexOptions.Singleline))
+            foreach (Match style in Regex.Matches(html, @"<style\b[^>]*>.*?</style>", RegexOptions.IgnoreCase | RegexOptions.Singleline))
                 capturedStyles.AppendLine(style.Value);
 
             var content = ExtractReadablePageContent(html);
@@ -195,9 +195,9 @@ public sealed class ModelInformationForm : Form
     private static string ExtractReadablePageContent(string html)
     {
         if (string.IsNullOrWhiteSpace(html)) return "";
-        var value = Regex.Replace(html, @"<script\\b[^>]*>.*?</script>", "", RegexOptions.IgnoreCase | RegexOptions.Singleline);
-        value = Regex.Replace(value, @"<noscript\\b[^>]*>.*?</noscript>", "", RegexOptions.IgnoreCase | RegexOptions.Singleline);
-        var body = Regex.Match(value, @"<body\\b[^>]*>(?<content>.*?)</body>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+        var value = Regex.Replace(html, @"<script\b[^>]*>.*?</script>", "", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+        value = Regex.Replace(value, @"<noscript\b[^>]*>.*?</noscript>", "", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+        var body = Regex.Match(value, @"<body\b[^>]*>(?<content>.*?)</body>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
         return body.Success ? body.Groups["content"].Value : value;
     }
 
