@@ -89,7 +89,9 @@ public sealed class MainFormOnline : Form
         _checkNewButton.Click += async (_, _) => await CheckForNewAsync();
         var compare = new Button { Text = "Compare Selected", AutoSize = true };
         compare.Click += (_, _) => CompareSelected();
-        toolbar.Controls.AddRange(new Control[] { _selectFolderButton, _scanButton, _updateButton, _informationButton, _checkNewButton, compare });
+        var downloadPages = new Button { Text = "Download Selected Model Pages", AutoSize = true };
+        downloadPages.Click += (_, _) => StartSelectedModelPageDownload();
+        toolbar.Controls.AddRange(new Control[] { _selectFolderButton, _scanButton, _updateButton, _informationButton, _checkNewButton, compare, downloadPages });
 
         var filter = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 48, Padding = new Padding(18, 7, 18, 5), WrapContents = false };
         _search.Width = 260;
@@ -283,6 +285,45 @@ public sealed class MainFormOnline : Form
         _informationUpdateForm.Show(this);
     }
 
+    private void StartSelectedModelPageDownload()
+    {
+        var selected = _grid.SelectedRows.Cast<DataGridViewRow>()
+            .Select(row => row.DataBoundItem as ModelRow)
+            .Where(row => row is not null)
+            .Select(row => row!.Model)
+            .DistinctBy(model => model.Id)
+            .ToList();
+
+        if (selected.Count == 0)
+        {
+            MessageBox.Show(this, "Select one or more models whose Ollama pages should be saved locally.",
+                "Download model pages", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        if (_informationUpdateForm is not null && !_informationUpdateForm.IsDisposed)
+        {
+            _informationUpdateForm.Activate();
+            return;
+        }
+
+        var answer = MessageBox.Show(this,
+            $"Download and preserve the Ollama.com model pages for {selected.Count} selected model(s)? Existing snapshots will be retained.",
+            "Download model pages", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        if (answer != DialogResult.Yes) return;
+
+        _informationDb.SeedFromModels(selected);
+        _modelInformation = _informationDb.LoadAll();
+        _informationUpdateForm = new ModelInformationUpdateForm(
+            _informationDb, _informationUpdater, selected, _modelInformation);
+        _informationUpdateForm.FormClosed += (_, _) =>
+        {
+            _modelInformation = _informationDb.LoadAll();
+            _informationUpdateForm = null;
+        };
+        _informationUpdateForm.Show(this);
+    }
+
     private void ShowModelInformation()
     {
         _informationDb.SeedFromModels(_allModels);
@@ -450,12 +491,22 @@ public sealed class MainFormOnline : Form
 
     private void CompareSelected()
     {
-        var selected = _grid.SelectedRows.Cast<DataGridViewRow>().Select(x => x.DataBoundItem as ModelRow).Where(x => x is not null).Select(x => x!.Model).DistinctBy(x => x.Id).ToList();
-        if (selected.Count < 2) { MessageBox.Show(this, "Select at least two model rows.", "Compare"); return; }
-        var lines = new List<string> { "FEATURE".PadRight(24) + string.Join(" | ", selected.Select(x => x.DisplayName)), new string('-', 120) };
-        foreach (var pair in new (string, Func<ModelInfo, string>)[] { ("Size", m => FormatBytes(m.SizeBytes)), ("Parameters", m => m.ParameterSize), ("Family", m => m.Family), ("Quantization", m => m.Quantization), ("Architecture", m => m.Architecture), ("Storage Format", m => m.StorageFormat), ("GGUF Loader", m => m.GgufLoader), ("Disk Tensor Access", m => m.DiskBackedTensorAccess), ("Memory Budget", m => m.MemoryBudgetManager), ("Architecture Support", m => m.ArchitectureSupport), ("MoE Expert Streaming", m => m.MoeExpertStreaming), ("Input Modality", m => m.InputModality), ("Context", m => m.Context), ("Categories", m => m.CategoryText), ("Capabilities", m => m.Capabilities.Replace("|", ", ")) })
-            lines.Add(pair.Item1.PadRight(24) + string.Join(" | ", selected.Select(pair.Item2)));
-        MessageBox.Show(this, string.Join(Environment.NewLine, lines), "Model comparison");
+        var selected = _grid.SelectedRows.Cast<DataGridViewRow>()
+            .Select(x => x.DataBoundItem as ModelRow)
+            .Where(x => x is not null)
+            .Select(x => x!.Model)
+            .DistinctBy(x => x.Id)
+            .ToList();
+
+        if (selected.Count < 2)
+        {
+            MessageBox.Show(this, "Select at least two model rows.", "Compare",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        using var form = new CompareResultsForm(selected);
+        form.ShowDialog(this);
     }
 
     private static string FormatBytes(long bytes)
