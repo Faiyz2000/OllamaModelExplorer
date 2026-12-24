@@ -43,6 +43,7 @@
     <Compile Include="UI\LogForm.cs" />
     <Compile Include="UI\MainForm.cs" />
     <Compile Include="UI\MainFormOnline.cs" />
+    <Compile Include="UI\CompareResultsForm.cs" />
     <Compile Include="UI\ModelInformationForm.cs" />
     <Compile Include="UI\ModelInformationUpdateForm.cs" />
   </ItemGroup>
