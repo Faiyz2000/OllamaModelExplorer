@@ -159,6 +159,7 @@ public sealed class MainFormOnline : Form
         AddColumn("Categories", "CategoryText", 230);
         AddColumn("Modified", "ModifiedDisplay", 150);
         AddColumn("Metadata", "MetadataDisplay", 100);
+        AddColumn("Model Info", "ModelInformationStatus", 125);
         _grid.ColumnHeaderMouseClick += Grid_ColumnHeaderMouseClick;
         _grid.CellDoubleClick += (_, e) =>
         {
@@ -280,6 +281,7 @@ public sealed class MainFormOnline : Form
         {
             _modelInformation = _informationDb.LoadAll();
             _informationUpdateForm = null;
+            ApplyFilters();
         };
 
         _informationUpdateForm.Show(this);
@@ -396,7 +398,7 @@ public sealed class MainFormOnline : Form
             q = q.Where(x => x.CategoryText.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Contains(cat, StringComparer.OrdinalIgnoreCase));
         }
         q = ApplySizeFilter(q);
-        var rows = q.Select((m, i) => new ModelRow(m, i + 1)).ToList();
+        var rows = q.Select((m, i) => new ModelRow(m, i + 1, GetModelInformationStatus(m))).ToList();
         SortRows(rows);
         ReNumber(rows);
         _grid.DataSource = new BindingList<ModelRow>(rows);
@@ -455,6 +457,7 @@ public sealed class MainFormOnline : Form
             "CategoryText" => (a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.Model.CategoryText, b.Model.CategoryText),
             "ModifiedDisplay" => (a, b) => a.Model.ModifiedUtc.CompareTo(b.Model.ModifiedUtc),
             "MetadataDisplay" => (a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.MetadataDisplay, b.MetadataDisplay),
+            "ModelInformationStatus" => (a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.ModelInformationStatus, b.ModelInformationStatus),
             _ => null
         };
 
@@ -519,11 +522,28 @@ public sealed class MainFormOnline : Form
         return $"{value:0.##} {units[i]}";
     }
 
+    private string GetModelInformationStatus(ModelInfo model)
+    {
+        var matching = _modelInformation.Where(info =>
+            string.Equals(info.Publisher, string.IsNullOrWhiteSpace(model.Publisher) ? "library" : model.Publisher, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(info.Name, model.Name, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(string.IsNullOrWhiteSpace(info.Tag) ? "latest" : info.Tag,
+                string.IsNullOrWhiteSpace(model.Tag) ? "latest" : model.Tag, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        if (matching.Any(info => !string.IsNullOrWhiteSpace(info.OfflineHtml)))
+            return "Downloaded";
+        if (matching.Count > 0)
+            return "Needs Update";
+        return "Missing";
+    }
+
     private sealed class ModelRow
     {
         public ModelInfo Model { get; }
         public int RowNumber { get; set; }
-        public ModelRow(ModelInfo model, int rowNumber) { Model = model; RowNumber = rowNumber; }
+        public string ModelInformationStatus { get; }
+        public ModelRow(ModelInfo model, int rowNumber, string modelInformationStatus) { Model = model; RowNumber = rowNumber; ModelInformationStatus = modelInformationStatus; }
         public string SizeDisplay => FormatBytes(Model.SizeBytes);
         public string DisplayName => Model.DisplayName;
         public string InstallationStatus => Model.InstallationStatus;
