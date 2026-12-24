@@ -1,4 +1,9 @@
-# Ollama Model Explorer v0.9.0
+# Ollama Model Explorer v0.10.0
+
+## Version 0.10.0 additions
+
+- **Compare Selected** opens a dedicated comparison form with a DataGridView: model columns, property rows, scrolling, column resizing/reordering, and independent 8–24 pt font controls.
+- **Download Selected Model Pages** explicitly downloads selected Ollama.com model pages and appends their offline HTML snapshots to the separate model-information database. Existing snapshots are retained.
 
 ## Major fixes and features
 
