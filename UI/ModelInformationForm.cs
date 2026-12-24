@@ -176,35 +176,28 @@ public sealed class ModelInformationForm : Form
     private string BuildCombinedOfflineHtml(string name, string tag, IReadOnlyList<ModelInformation> pages)
     {
         var bodies = new StringBuilder();
+        var capturedStyles = new StringBuilder();
         for (var i = 0; i < pages.Count; i++)
         {
             var page = pages[i];
-            var content = ExtractReadablePageContent(page.OfflineHtml);
+            var html = page.OfflineHtml ?? "";
+            foreach (Match style in Regex.Matches(html, @"<style\\b[^>]*>.*?</style>", RegexOptions.IgnoreCase | RegexOptions.Singleline))
+                capturedStyles.AppendLine(style.Value);
+
+            var content = ExtractReadablePageContent(html);
             bodies.Append($"<section class=\"snapshot\"><div class=\"snapshot-title\">Information captured on {page.AddedUtc.ToLocalTime():dd/MM/yy}</div>{content}</section>");
             if (i < pages.Count - 1) bodies.Append("<hr class=\"history-separator\">");
         }
 
-        return $"<!doctype html><html><head><meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\"><meta charset=\"utf-8\"><style>body{{margin:0;padding:20px;background:#fff;color:#111;font-family:Segoe UI,Arial,sans-serif;font-size:{_fontSize:0.##}pt;line-height:1.45;}} .page{{max-width:1000px;margin:0 auto;}} .model-title{{font-size:1.5em;font-weight:700;margin:0 0 18px 0;padding-bottom:12px;border-bottom:2px solid #444;}} .snapshot{{margin-bottom:18px;}} .snapshot-title{{font-size:1.05em;font-weight:700;padding:8px 10px;margin-bottom:16px;border-bottom:1px solid #999;background:#f3f3f3;}} .history-separator{{border:0;border-top:2px solid #777;margin:28px 0;}} h1,h2,h3,h4{{line-height:1.25;margin-top:1.2em;}} p{{margin:0 0 12px 0;}} table{{border-collapse:collapse;max-width:100%;}} th,td{{border:1px solid #bbb;padding:6px 8px;vertical-align:top;}} pre{{white-space:pre-wrap;overflow:auto;}} code{{font-family:Consolas,monospace;}} img{{max-width:100%;height:auto;}} a{{color:#0645ad;}} ul,ol{{padding-left:28px;}} nav,header,footer,aside{{max-width:100%;}} .page-nav{{display:none;}}</style></head><body><div class=\"page\"><div class=\"model-title\">{System.Net.WebUtility.HtmlEncode(name)}:{System.Net.WebUtility.HtmlEncode(tag)}</div>{bodies}</div></body></html>";
+        return $"<!doctype html><html><head><meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\"><meta charset=\"utf-8\">{capturedStyles}<style>body{{margin:0;padding:20px;background:#fff;color:#111;font-family:Segoe UI,Arial,sans-serif;font-size:{_fontSize:0.##}pt;line-height:1.45;}} .page{{max-width:1200px;margin:0 auto;}} .model-title{{font-size:1.5em;font-weight:700;margin:0 0 18px 0;padding-bottom:12px;border-bottom:2px solid #444;}} .snapshot{{margin-bottom:18px;}} .snapshot-title{{font-size:1.05em;font-weight:700;padding:8px 10px;margin-bottom:16px;border-bottom:1px solid #999;background:#f3f3f3;}} .history-separator{{border:0;border-top:2px solid #777;margin:28px 0;}} img,video{{max-width:100%;height:auto;}} table{{max-width:100%;}} .page-nav{{display:none;}}</style></head><body><div class=\"page\"><div class=\"model-title\">{System.Net.WebUtility.HtmlEncode(name)}:{System.Net.WebUtility.HtmlEncode(tag)}</div>{bodies}</div></body></html>";
     }
 
     private static string ExtractReadablePageContent(string html)
     {
         if (string.IsNullOrWhiteSpace(html)) return "";
-        var value = html;
-        value = Regex.Replace(value, @"<script\b[^>]*>.*?</script>", "", RegexOptions.IgnoreCase | RegexOptions.Singleline);
-        value = Regex.Replace(value, @"<noscript\b[^>]*>.*?</noscript>", "", RegexOptions.IgnoreCase | RegexOptions.Singleline);
-        value = Regex.Replace(value, @"<nav\b[^>]*>.*?</nav>", "", RegexOptions.IgnoreCase | RegexOptions.Singleline);
-        value = Regex.Replace(value, @"<footer\b[^>]*>.*?</footer>", "", RegexOptions.IgnoreCase | RegexOptions.Singleline);
-        value = Regex.Replace(value, @"<header\b[^>]*>.*?</header>", "", RegexOptions.IgnoreCase | RegexOptions.Singleline);
-        value = Regex.Replace(value, @"<aside\b[^>]*>.*?</aside>", "", RegexOptions.IgnoreCase | RegexOptions.Singleline);
-
-        var main = Regex.Match(value, @"<main\b[^>]*>(?<content>.*?)</main>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
-        if (main.Success) return main.Groups["content"].Value;
-
-        var article = Regex.Match(value, @"<article\b[^>]*>(?<content>.*?)</article>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
-        if (article.Success) return article.Groups["content"].Value;
-
-        var body = Regex.Match(value, @"<body\b[^>]*>(?<content>.*?)</body>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+        var value = Regex.Replace(html, @"<script\\b[^>]*>.*?</script>", "", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+        value = Regex.Replace(value, @"<noscript\\b[^>]*>.*?</noscript>", "", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+        var body = Regex.Match(value, @"<body\\b[^>]*>(?<content>.*?)</body>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
         return body.Success ? body.Groups["content"].Value : value;
     }
 
