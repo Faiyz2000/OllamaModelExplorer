@@ -1,4 +1,8 @@
-# Ollama Model Explorer v0.10.0
+# Ollama Model Explorer v0.10.1
+
+## Version 0.10.1 additions
+
+- Added a sortable **Model Info** grid column showing **Downloaded**, **Needs Update**, or **Missing**, based on locally saved model-page information. The grid refreshes its labels after model-information updates.
 
 ## Version 0.10.0 additions
 
