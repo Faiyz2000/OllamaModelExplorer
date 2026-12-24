@@ -1,5 +1,34 @@
 # Ollama Model Explorer Version
 
+## Version 0.10.0
+
+Date: 2026-12-24
+
+### Model comparison results window
+
+- Compare Selected now opens a dedicated Compare Results form instead of a message box.
+- Comparison values are displayed in a DataGridView with models as columns and comparison properties as rows.
+- The grid supports horizontal and vertical scrolling, column resizing, and column reordering.
+- Independent font-size decrease/increase buttons adjust the comparison grid from 8 pt to 24 pt without changing the main window.
+
+### Selected model-page download
+
+- Added **Download Selected Model Pages** to explicitly fetch the model-page HTML snapshot for selected models from Ollama.com.
+- The existing append-only model-information database stores downloaded page snapshots locally and retains prior snapshots.
+- The existing Model Information viewer can display saved page content offline.
+- This operation contacts Ollama.com only after explicit user action and confirmation.
+
+### Version 0.9.0 features retained
+
+- Professional model intelligence columns and model capability indicators.
+- Local inventory and model-information databases remain separate.
+- Self-contained single-file win-x64 publishing configuration remains enabled.
+- Existing model scanning, filtering, sorting, deletion, backup, restore, and model information history are retained.
+
+---
+
+# Ollama Model Explorer Version
+
 ## Version 0.7.7
 
 Date: 2026-09-19
